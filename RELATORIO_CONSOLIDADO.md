@@ -54,3 +54,5 @@
 - Linux x86-64 validado.
 - Windows: compilação nativa preparada por GitHub Actions com Visual Studio/MSVC. MinGW não foi utilizado porque JUCE 8 não o suporta neste projeto.
 - Caminho de artefato e instalação Windows será gerado pelo workflow.
+ - Compilação Windows concluida no run GitHub Actions 48143554678.
+ - Pluginval strictness 5 passou em loading, editor, processamento, estado e automação.
