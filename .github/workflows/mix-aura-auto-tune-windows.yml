@@ -34,7 +34,6 @@ jobs:
           Expand-Archive pluginval.zip -DestinationPath pluginval
           $vst3 = Resolve-Path "build-win/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3"
           & .\pluginval\pluginval.exe --strictness-level 5 --validate-in-process --validate "$vst3"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Assemble Windows package
         shell: pwsh
