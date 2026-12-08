@@ -1,0 +1,67 @@
+MIX AURA AUTO TUNE 007 — REVISAO FINAL DO PROCESSAMENTO
+Data: 2026-12-05
+
+ESCOPO
+Revisao do caminho C++/VST3, do AudioWorklet do navegador, do detector YIN,
+do corretor de escala, do PSOLA, dos buffers circulares, da compensacao de
+latencia e do fluxo de parametros do processador JUCE.
+
+PONTO TECNICO IMPORTANTE
+O corretor mantem a nota ativa por um curto periodo durante consoantes e
+pequenas falhas do detector. O PSOLA usa esse periodo de retencao para nao
+cortar a voz ao primeiro quadro sem pitch. A sincronizacao dos graos precisa
+continuar coerente durante essa retencao; por isso a fase dos graos e alinhada
+aos picos locais da forma de onda enquanto a nota permanece ativa.
+A sincronizacao foi mantida identica no C++ e no AudioWorklet.
+
+CORRECOES MANTIDAS
+- Removida a segunda compensacao rapida de RMS que causava bombeamento e
+  overshoots, mantendo a normalizacao overlap-add.
+- Mantida a sincronizacao de fase dos graos PSOLA com a forma de onda.
+- Mantido o crossfade suavizado entre sinal seco e corrigido.
+- Mantida a latencia fixa para alinhamento do sinal seco e corrigido.
+- Nenhum arquivo de interface, layout, controle ou parametro visual foi alterado.
+
+TESTES EXECUTADOS NESTA REVISAO — AUDIOWORKLET / NODE / 48 kHz
+Arquivos internos do projeto, nao sao as gravacoes pessoais do usuario.
+A saida foi alinhada pela latencia do AudioWorklet (1288 amostras).
+
+Voz masculina:
+- Pico maximo: 0.6697
+- Maior salto entre amostras: 0.1332
+- RMS saida/entrada: 0.9492
+- Menor relacao de nivel em janela ativa de 10 ms: 0.5439
+- Amostras clipadas: 0
+
+Voz feminina:
+- Pico maximo: 0.4369
+- Maior salto entre amostras: 0.1417
+- RMS saida/entrada: 0.9735
+- Menor relacao de nivel em janela ativa de 10 ms: 0.5698
+- Amostras clipadas: 0
+
+Teste sintetico de correcao:
+- Entrada A#4: 466.1638 Hz
+- Alvo B4 em C maior: 493.8833 Hz
+- Saida medida: 494.8454 Hz
+- Erro: +3.37 cents
+
+VALIDACOES E LIMITACOES
+- Verificacao do aplicativo Zite: OK.
+- git diff --check: OK.
+- Integridade do ZIP: OK.
+- Os testes de voz acima exercitam o AudioWorklet do navegador, nao o binario VST3.
+- A revisao do C++ foi estatica; este ambiente nao disponibiliza compilador C++,
+  CMake, Visual Studio/MSVC nem pluginval.
+- Portanto, nao foi possivel compilar nem executar o VST3 atualizado dentro do
+  FL Studio nesta sessao.
+- Os WAVs pessoais do usuario nao estao presentes no ambiente atual. Os
+  resultados nao comprovam ausencia total de artefatos nas gravacoes reais.
+- A pasta inclui workflow Windows para compilar VST3, executar CTest e pluginval
+  em runner Windows quando o repositorio estiver ligado ao GitHub Actions.
+
+CONCLUSAO
+O pacote fonte foi atualizado e validado quanto a integridade. A correcao de
+RMS e a sincronizacao PSOLA estao no codigo C++ e na versao web. Nao declarar
+100% livre de estralos ate executar a compilacao Windows, pluginval, teste no
+FL Studio e teste com as gravacoes reais do usuario.

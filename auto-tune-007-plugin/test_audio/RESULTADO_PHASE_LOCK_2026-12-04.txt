@@ -1,0 +1,42 @@
+MIX AURA AUTO TUNE — TESTE DA NOVA SINCRONIZACAO DE GRAOS PSOLA
+Data: 2026-12-04
+
+ALTERACAO
+- O PSOLA agora sincroniza os centros de analise com picos locais da forma de onda, mantendo a mesma polaridade.
+- A busca fica limitada a 24% do periodo para evitar saltar para o ciclo adjacente.
+- A posicao do pico recebe interpolacao subamostral parabolica.
+- A fase e readquirida ao iniciar um novo trecho sonoro e e mantida durante as pequenas falhas de deteccao ja cobertas pelo hold.
+- A mesma logica foi aplicada ao AudioWorklet e ao codigo C++ do VST3.
+- Nenhum arquivo de interface, controle, parametro ou layout foi alterado.
+
+RESULTADOS — AUDIOWORKLET DO NAVEGADOR, 48 kHz
+Arquivos de teste internos do projeto; nao sao as gravacoes pessoais do usuario.
+Medicoes alinhadas pela latencia do AudioWorklet.
+
+Voz masculina:
+- Nivel minimo em janelas ativas de 10 ms: 0.449 antes; 0.544 depois.
+- RMS de saida/entrada: 0.948 antes; 0.954 depois.
+- Maior salto de amostra na saida: 0.129 antes; 0.133 depois.
+- Pico maximo: 0.670 antes; 0.670 depois.
+- Amostras clipadas: 0.
+
+Voz feminina:
+- Nivel minimo em janelas ativas de 10 ms: 0.562 antes; 0.570 depois.
+- RMS de saida/entrada: 0.978 antes; 0.976 depois.
+- Maior salto de amostra na saida: 0.143 antes; 0.142 depois.
+- Pico maximo: 0.435 antes; 0.437 depois.
+- Amostras clipadas: 0.
+
+Teste sintetico de correcao:
+- A#4 (466.16 Hz) para B4 em C maior.
+- Saida: 494.85 Hz, erro aproximado de +3.37 cents, igual antes/depois.
+- Maior salto de amostra: 0.05844 antes; 0.05834 depois.
+- Sem clipping.
+
+VALIDACAO E LIMITES
+- check_app do app web: OK.
+- git diff --check: OK.
+- A verificacao acima executa o AudioWorklet em Node com os WAVs de teste; nao e uma compilacao do VST3.
+- O ambiente de trabalho nao possui compilador C++, CMake ou Windows/MSVC. Portanto, o codigo C++ atualizado ainda precisa ser compilado no runner Windows e validado com pluginval e no FL Studio.
+- Os arquivos WAV pessoais do usuario nao estao presentes neste ambiente; nao foi possivel medir as gravacoes reais.
+- Esta alteracao reduz uma causa plausivel de descontinuidade, mas nao permite prometer ausencia total de estralos antes da validacao no VST3/FL Studio.

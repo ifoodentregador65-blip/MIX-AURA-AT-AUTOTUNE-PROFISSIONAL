@@ -1,0 +1,33 @@
+MIX AURA AUTO TUNE 007 — OTIMIZACAO DSP E ANALISE DAS GRAVACOES
+Data: 2026-12-05
+
+ALTERACAO DE DESEMPENHO
+- O PSOLA agora deixa de localizar picos e sintetizar graos quando a correcao esta dentro da zona morta (aproximadamente 12 cents), usando o caminho seco alinhado por latencia.
+- A sincronizacao de fase e readquirida quando uma correcao relevante comeca.
+- O crossfade para o sinal corrigido so comeca quando um grao PSOLA valido chega a linha de saida, evitando uma transicao seca/molhada prematura.
+- O caminho de correcao ativa, a deteccao YIN, a selecao de escala e a preservacao de formantes foram mantidos.
+
+POR QUE ISSO DEVE REDUZIR CPU
+Antes, o motor criava graos PSOLA mesmo quando a nota ja estava afinada e o resultado corrigido era praticamente igual ao sinal seco. Agora esse trabalho e pulado ate que a correcao ultrapasse a zona morta. A economia sera maior em vocais que ja estejam proximos da afinacao; nao foi medida nesta sessao porque o sandbox nao possui compilador C++, CMake ou MSVC.
+
+ANALISE DOS TRES WAVS ENVIADOS
+- Projeto novo - Voz_Áudio.wav: 44.1 kHz, stereo duplicado/correlacao 1.00, 10.84 s, pico -6.56 dBFS, sem amostras clipadas.
+- Pesadelo perfeito - Voice_Audio.wav: 44.1 kHz, stereo duplicado/correlacao 1.00, 56.75 s, pico -4.45 dBFS, sem amostras clipadas; contem pausas/silencios.
+- Pesadelo perfeito - Voice_Audio Copy Copy Copy.wav: 44.1 kHz, stereo duplicado/correlacao 1.00, 176.28 s, pico -11.64 dBFS, sem amostras clipadas; contem longos trechos silenciosos.
+- Estimativa exploratoria de F0 por YIN nos trechos ativos: medianas aproximadas de 171.6 Hz, 170.1 Hz e 165.8 Hz, respectivamente. Faixa central de 5–95% aproximadamente 132–201 Hz, 143–223 Hz e 144–219 Hz.
+- Nenhum dos tres arquivos apresenta clipping digital na entrada. Os saltos de amostra observados sao caracteristicas do proprio sinal gravado e nao podem ser classificados como estalos do plugin sem uma versao processada correspondente.
+
+REFERENCIA DE SONORIDADE — WAVES TUNE REAL-TIME
+- O guia oficial descreve Speed como velocidade de correcao, Note Transition como velocidade de transicao entre notas, Tolerance como margem/atraso para evitar troca indevida de nota e Vibrato como preservacao/controle da modulacao natural.
+- A orientacao oficial para som natural e ajustar transicao e velocidade ate o menor valor que nao produza quantizacao audivel; um exemplo da Waves usa cerca de 45 ms de Note Transition como compromisso. A documentacao tambem explica que Vibrato em 100% preserva a modulacao original.
+- O Mix Aura ja trabalha com Speed moderado, Note Transition longo, Vibrato preservado, Humanize e Flex-Tune. Esses parametros favorecem correcao moderada, nao hard-tune.
+
+VALIDACAO E LIMITES
+- git diff --check: aprovado.
+- O build do app Zite nao compila o C++ do VST3.
+- Nao foi possivel compilar o VST3, executar CTest/pluginval nem processar os WAVs dentro do binario nesta sessao: o ambiente nao tem clang++, g++, CMake ou MSVC.
+- O relatorio AudioQualityTest.txt existente registra, na versao anterior, testes sinteticos C++ aprovados em 44.1/48/96 kHz e consumo de 3.9% de um nucleo para 10 s stereo a 48 kHz, latencia de 41 ms. Esse numero e baseline anterior, nao uma medicao da nova otimizacao.
+- As gravacoes enviadas foram analisadas como sinais de entrada. Ainda nao ha render de saida do Mix Aura para comparar antes/depois, portanto nao declarar ausencia de estalos/cortes nem qualidade final aprovada.
+
+PROXIMA VALIDACAO OBRIGATORIA
+Compilar no Windows, executar CTest e pluginval, depois renderizar as tres gravacoes pelo VST3 e comparar entrada/saida com alinhamento da latencia: pitch residual, preservacao de vibrato, transientes, silencio, descontinuidades, RMS e picos.

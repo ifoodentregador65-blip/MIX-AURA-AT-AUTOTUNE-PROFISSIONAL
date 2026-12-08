@@ -1,0 +1,42 @@
+MIX AURA TUNE — RELATORIO DE CORRECAO DE DISTORCAO
+Data: 2026-12-04
+
+CAUSA IDENTIFICADA
+O PSOLA aplicava uma segunda compensacao automatica de volume por RMS, alem da normalizacao por soma dos pesos de sobreposicao (overlap-add). Essa segunda malha de ganho podia reagir rapidamente aos transientes da voz e amplificar picos/ataques, causando bombeamento e aspereza.
+
+CORRECAO APLICADA
+- Removida a compensacao rapida de RMS do PSOLA no motor C++ e no AudioWorklet do navegador.
+- Mantida a normalizacao por pesos reais de sobreposicao, que ja compensa a variacao de energia entre os graos.
+- Mantida a transicao suavizada entre audio seco e corrigido.
+- Removido o estado e o processamento de ganho adicional que nao eram mais necessarios.
+
+TESTES EXECUTADOS NO AUDIOWORKLET DO NAVEGADOR (48 kHz)
+Os WAVs abaixo sao os arquivos de teste que ja acompanham o projeto. Eles nao sao os WAVs pessoais enviados anteriormente pelo usuario.
+
+Arquivo: male_phrase_INPUT.wav
+- Pico maximo: 0.9487 -> 0.6697
+- Maior salto entre amostras / entrada: 1.226 -> 0.959
+- RMS saida/entrada: 1.0126 -> 0.9741
+- Menor relacao de nivel em janela de 10 ms em trecho sustentado: 0.5875 -> 0.5838
+- Amostras clipadas: 0
+
+Arquivo: female_phrase_INPUT.wav
+- Pico maximo: 0.5693 -> 0.4386
+- Maior salto entre amostras / entrada: 1.131 -> 1.000
+- RMS saida/entrada: 0.9977 -> 0.9784
+- Menor relacao de nivel em janela de 10 ms em trecho sustentado: 0.4767 -> 0.4753
+- Amostras clipadas: 0
+
+Teste sintetico de correcao de escala:
+- A#4 de entrada detectado em aproximadamente 466.20 Hz.
+- Em C maior, alvo selecionado: B4.
+- Saida medida: aproximadamente 494.85 Hz; alvo teorico: 493.88 Hz.
+- Erro de afinacao: aproximadamente +3.37 cents.
+- Pico: 0.3254 -> 0.3126; maior salto: 0.06255 -> 0.06016.
+
+VALIDACAO
+- O teste de sintaxe/compilacao do app Zite passou.
+- git diff --check passou.
+- O ZIP de fontes foi refeito e validado com unzip -t.
+- Este ambiente nao tem compilador C++ nem Windows/MSVC; portanto, esta atualizacao nao comprova a compilacao do VST3 nem teste dentro do FL Studio.
+- Os WAVs pessoais usados em conversas anteriores nao estao anexados/acessiveis neste ambiente. A verificacao final com as gravacoes reais depende de reanexa-las.

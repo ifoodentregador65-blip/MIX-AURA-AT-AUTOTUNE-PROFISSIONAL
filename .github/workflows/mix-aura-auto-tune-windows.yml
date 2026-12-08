@@ -1,0 +1,54 @@
+name: Mix Aura Auto-Tune 007 — Windows VST3
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "auto-tune-007-plugin/**"
+      - ".github/workflows/mix-aura-auto-tune-windows.yml"
+      - "WhatsApp_Audio_2026-12-08.wav"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-vst3:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure Visual Studio x64
+        run: cmake -S auto-tune-007-plugin -B build-win -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release -DAT007_BUILD_TESTS=ON
+
+      - name: Build Release
+        run: cmake --build build-win --config Release --parallel
+
+      - name: Run complete test suite
+        run: ctest --test-dir build-win -C Release --output-on-failure
+
+      - name: Validate VST3
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pluginval.zip
+          Expand-Archive pluginval.zip -DestinationPath pluginval
+          $vst3 = Resolve-Path "build-win/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3"
+          & .\pluginval\pluginval.exe --strictness-level 5 --validate-in-process --validate "$vst3"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Assemble Windows package
+        shell: pwsh
+        run: |
+          $pkg = "MIX-AURA-AUTO-TUNE-007-Win64"
+          New-Item -ItemType Directory -Force "$pkg/VST3", "$pkg/Standalone", "$pkg/Testes", "$pkg/Presets" | Out-Null
+          Copy-Item -Recurse "build-win/AutoTune007_artefacts/Release/VST3/MIX AURA AUTO TUNE 007.vst3" "$pkg/VST3/"
+          Copy-Item "build-win/AutoTune007_artefacts/Release/Standalone/MIX AURA AUTO TUNE 007.exe" "$pkg/Standalone/"
+          Copy-Item "auto-tune-007-plugin/Installer/INSTALAR.bat", "auto-tune-007-plugin/Installer/LEIA-ME.txt", "auto-tune-007-plugin/MANUAL.md", "auto-tune-007-plugin/PRESETS.md" "$pkg/"
+          Copy-Item "WhatsApp_Audio_2026-12-08.wav", "build-win/real_voice_corrected.wav" "$pkg/Testes/"
+          Copy-Item -Recurse "auto-tune-007-plugin" "$pkg/Source/"
+          Compress-Archive -Path "$pkg" -DestinationPath "MIX-AURA-AUTO-TUNE-007-Win64.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MIX-AURA-AUTO-TUNE-007-Win64
+          path: MIX-AURA-AUTO-TUNE-007-Win64.zip

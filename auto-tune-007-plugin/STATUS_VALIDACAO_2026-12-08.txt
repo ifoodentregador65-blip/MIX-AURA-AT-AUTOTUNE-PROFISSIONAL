@@ -1,0 +1,25 @@
+MIX AURA AUTO TUNE 007 — STATUS DE VALIDACAO E PACOTE FONTE
+Data: 2026-12-08
+
+ALTERACOES DE INTERFACE
+- Janela inicial VST3 ajustada para 880 x 639 px, mantendo a proporcao do layout (1240 x 900).
+- O editor continua redimensionavel, com proporcao fixa e limites que preservam os controles.
+- O grafico de pitch usa centro vertical fixo em C4. A escala/viewport nao acompanha a nota para cima e para baixo; as linhas continuam atualizando para representar a afinacao real da voz.
+
+INSPECAO DE AUDIO DISPONIVEL
+- Os relatorios AudioQualityTest e Revisao Final anteriores registram testes aprovados em 44,1 / 48 / 96 kHz, com frases de teste masculinas e femininas, correcao de notas, Auto-Key, vibrato, bypass, MIDI e preservacao de formantes.
+- Analise independente dos WAVs incluidos: os quatro arquivos estao em 48 kHz, sem amostras em clipping. Picos medidos: entrada masculina 0,6700; saida masculina 0,6628; entrada feminina 0,4414; saida feminina 0,4373.
+- Esses WAVs sao fixtures sinteticos do projeto, nao gravacoes pessoais do usuario. A medicao dos arquivos nao substitui teste auditivo no FL Studio.
+
+LIMITACAO DE VALIDACAO DESTA SESSAO
+- Este sandbox nao tem cmake, ninja, g++ nem clang++; portanto nao foi possivel compilar o codigo C++/JUCE nem executar CTest/pluginval aqui.
+- Nao foi possivel abrir o plugin no FL Studio nesta sessao. Ausencia total de estalos, cortes ou artefatos no VST3 ainda nao esta certificada.
+- O workflow Windows em .github/workflows/build-windows.yml esta incluido para compilacao MSVC/Visual Studio 2022, CTest e pluginval.
+- O ZIP entregue e pacote completo de CODIGO-FONTE para compilacao, nao um VST3 ja compilado.
+
+CONTEUDO
+- Codigo-fonte JUCE/C++ do plugin VST3 e Standalone.
+- DSP, deteccao YIN, correcao PSOLA, interface, parametros e recursos.
+- Testes automatizados, WAVs sinteticos, relatorios, documentacao, instalador auxiliar, licencas e workflow Windows.
+
+Proximo passo de validacao: executar o workflow Windows, conferir os testes CTest/pluginval e ouvir o VST3 compilado no FL Studio com voz real.

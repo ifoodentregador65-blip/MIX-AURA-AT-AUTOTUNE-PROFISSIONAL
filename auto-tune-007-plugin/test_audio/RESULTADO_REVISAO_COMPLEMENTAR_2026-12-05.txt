@@ -1,0 +1,44 @@
+MIX AURA AUTO TUNE 007 — REVISAO COMPLEMENTAR
+Data: 2026-12-05
+
+IMPLEMENTACAO CANONICA
+A implementacao VST3 ativa e auto-tune-007-plugin/. A pasta mix-aura-tune-plugin/ e uma implementacao anterior separada e nao foi alterada para evitar modificar uma copia diferente.
+
+CORRECOES APLICADAS
+1. Flex-Tune tinha a direcao funcional invertida: desvios maiores recebiam menos correcao. Agora cria uma zona protegida ao redor da nota e uma rampa suave de 12 cents; desvios pequenos preservam a expressao e notas claramente fora da escala continuam sendo corrigidas.
+2. Humanize existia no DSP, mas o processador enviava sempre 0.0. Agora existe como parametro real do plugin, ligado ao APVTS e ao motor de audio.
+3. Flex-Tune tambem foi exposto como parametro real, ligado ao processador e ao motor.
+4. O preset Mix Aura e os demais presets agora usam Correction Amount em 100%, para que uma nota fora da escala chegue a uma nota permitida. Naturalidade fica a cargo de Retune Speed, Note Transition, Humanize, Flex-Tune e preservacao de vibrato.
+5. A selecao de faixa vocal, nota raiz e escala foi compactada em menus suspensos. A selecao de escala agora mostra as 14 escalas implementadas mais Custom; o teclado continua permitindo editar as notas manualmente.
+6. O botao foi renomeado para CORRIGIR VOZ ON/OFF. Ele controla o parametro Correction, que zera ou habilita o deslocamento real no PitchCorrector; nao e um elemento decorativo.
+7. O AudioWorklet de demonstracao foi alinhado ao VST3 no limite inferior de 60 Hz, latencia PSOLA aproximada de 41 ms e limites de busca YIN por faixa vocal.
+
+REFERENCIAS TECNICAS CONSULTADAS
+- Antares: Retune Speed, Humanize, Flex Tune e modos Modern/Classic. A documentacao descreve Humanize como uma desaceleracao nas partes sustentadas e Flex Tune como uma zona de preservacao de gestos expressivos.
+- Waves Tune Real-Time: Speed, Note Transition e Tolerance para evitar mudancas de nota causadas por pequenas irregularidades e para suavizar transicoes.
+- Melodyne: algoritmo Melodic dedicado a voz e instrumentos monofonicos; a qualidade depende da deteccao correta de F0 e da atribuicao correta de notas.
+As implementacoes foram reescritas a partir dos principios documentados; nenhum codigo proprietario foi copiado.
+
+TESTES EXECUTADOS
+- Zite check_app: aprovado, sem diagnosticos TypeScript ou erros de endpoints.
+- Build de producao do app Mix Aura Tune no Zite: sucesso (commit fadc46e8fdb4b607bbcda8f898df3b9f089ee3b8).
+- git diff --check: aprovado.
+- AudioWorklet executado em Node a 48 kHz com sinais sinteticos harmonicos:
+  * 228 Hz, Flex-Tune 25% -> 220.18 Hz (C maior, alvo A3).
+  * 222 Hz, Flex-Tune 100% -> 222.22 Hz (pequena variacao preservada).
+  * 230 Hz, Flex-Tune 100% -> 220.18 Hz (desvio grande corrigido para A3).
+  * 60 Hz, Generic -> 61.70 Hz (alvo B1 em C maior).
+  * 85 Hz, Tenor -> 87.27 Hz (alvo F2 em C maior).
+- Contagem das notas das 14 escalas conferida contra ScaleQuantizer.cpp; Custom com uma nota ativa tambem conferido.
+- Latencia calculada e reportada pelo AudioWorklet: 41.0 ms a 48 kHz.
+- Teste de buffer com uma pausa de 30 ms: audio de saida finito, pico 0.358, maior salto entre amostras 0.071 e relacao RMS apos a pausa de 0.994 (caminho alinhado por latencia).
+
+LIMITACOES IMPORTANTES
+- Este sandbox nao possui compilador C++, CMake nem MSVC. Portanto, o codigo C++ do VST3 nao foi compilado nesta sessao.
+- Os testes de audio acima executam o AudioWorklet do navegador, nao o binario VST3. Eles validam a logica equivalente de correcao e os seletores, mas nao substituem CTest, pluginval ou teste dentro do FL Studio.
+- Nenhum WAV pessoal do usuario estava presente nesta sessao. Nao e possivel certificar ausencia de estalos em todas as vozes reais sem testar o VST3 e gravacoes reais.
+- O workspace esta hospedado em zite.code.storage, nao em um remote GitHub. O workflow Windows foi preparado no repositorio, mas nao foi executado por GitHub Actions nesta sessao.
+- A latencia do motor PSOLA permanece em aproximadamente 41 ms. E compensada pelo host para alinhamento de playback, mas pode ser perceptivel no monitoramento ao vivo. Um modo Live de latencia baixa exigiria um caminho DSP separado; nao foi simulado nem prometido aqui.
+
+CONCLUSAO
+A correcao de escala, Flex-Tune e Humanize foram conectados a controles reais; a demonstracao web passou nos testes sinteticos indicados e a interface foi compactada. A validacao final do produto comercial depende de compilar o VST3 no Windows, passar CTest e pluginval e testar no FL Studio com vozes reais.
